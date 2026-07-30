@@ -1,0 +1,116 @@
+1.GRAFANA ON WINDOWS
+https://dl.grafana.com/grafana-enterprise/release/13.1.1/grafana-enterprise_13.1.1_29761037902_windows_amd64.msi
+Grafana server:
+http://localhost:3000 (Grafana default port is 3000)
+
+2.PROMETHEUS ON WINDOW :
+installer 
+https://github.com/prometheus/pushgateway/releases/download/v1.11.3/pushgateway-1.11.3.windows-amd64.zip
+
+Once downloaed the installer
+1.Create folder called Prometheus on system and copy the installer there >extract all files there
+2.Copy extracted files under Prometheus folder for easy access
+3.dir output from command promt should look like this now 
+C:\Prometheus>dir
+ Volume in drive C is OS
+ Volume Serial Number is 5A29-8895
+
+ Directory of C:\Prometheus
+
+28-07-2026  20:12    <DIR>          .
+30-07-2026  10:39    <DIR>          data
+28-07-2026  20:06            11,357 LICENSE
+28-07-2026  20:06             4,370 NOTICE
+28-07-2026  20:11    <DIR>          prometheus-3.13.1.windows-amd64
+28-07-2026  20:07       137,317,888 prometheus.exe
+28-07-2026  20:07             1,093 prometheus.yml
+28-07-2026  20:07       113,550,848 promtool.exe
+               5 File(s)    250,885,556 bytes
+               3 Dir(s)  336,023,171,072 bytes free
+
+4.to check prometheus is up run below command
+prometheus.exe
+once prometheus is up it will display this message
+"Server is ready to receive web requests"
+5.To cross check open browser and check http://localhost:9090(Prometheus port :9090)
+web page should be up and running  
+status >target health >endpoint (http://localhost:9090/metrics) should be up
+6.To check status of prometheus from command promt 
+
+run "netstat -ano | findstr :9090" commmand 
+
+if port 9090 is listening prometheus is up .else it's down 
+
+  TCP    0.0.0.0:9090           0.0.0.0:0              LISTENING       12044
+  TCP    [::]:9090              [::]:0                 LISTENING       12044
+  TCP    [::1]:9090             [::1]:55968            ESTABLISHED     12044
+  TCP    [::1]:55968            [::1]:9090             ESTABLISHED     12044
+
+WINDOWS EXPORTER 
+Step 1: Download Windows Exporter
+
+Go to the official GitHub releases page:
+
+Windows Exporter Releases
+
+Download the latest .msi installer (for example: windows_exporter-0.xx.x-amd64.msi).
+
+Step 2: Install Windows Exporter
+Double-click the downloaded .msi file.
+Click Next.
+Accept the license agreement.
+Keep the default installation location.
+Leave Run as Windows Service enabled.
+Click Install.
+Click Finish.
+
+The installer automatically:
+
+Creates a Windows Service.
+Starts the service.
+Opens port 9182 (if Windows Firewall allows it).
+Step 3: Verify the Service
+Step 4: Verify Metrics
+
+Open your browser and visit:
+
+http://localhost:9182/metrics
+
+You should see thousands of lines like:
+
+# HELP windows_cpu_time_total
+# TYPE windows_cpu_time_total counter
+
+windows_cpu_time_total{...}
+
+If you can see metrics, the exporter is working correctly.
+Open Command Prompt as Administrator.
+
+Check whether the service is running:
+
+sc query windows_exporter
+Step 5: Configure Prometheus
+
+Open your prometheus.yml file.
+
+Add the following job:
+  - job_name: "windows"
+
+    static_configs:
+      - targets:
+          - "localhost:9182"
+Step 7: Verify in Prometheus
+
+Open:
+
+http://localhost:9090/targets
+
+You should see:
+
+Job: windows
+State: UP
+
+If it shows UP, Prometheus is successfully scraping Windows Exporter.
+
+
+
